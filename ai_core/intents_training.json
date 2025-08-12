@@ -1,0 +1,267 @@
+{
+    "intents": [
+        {
+            "tag": "saluer",
+            "patterns": [
+                "Bonjour", "Salut", "Hello", "Coucou", "Bonsoir", "Yo",
+                "Salut le bot", "Bonjour l'assistant", "Salut, comment ça va ?",
+                "J'espère que vous allez bien", "Bonjour cher ami", "Hello là-bas",
+                "Salut mon pote", "Bonjour mon cher", "Salutations",
+                "Heureux de vous revoir", "Bonjour mon ami", "Bonjour Monsieur le bot",
+                "Salutations cordiales", "Bonjour, je suis là", "Hello, c'est moi",
+                "Comment ça va ?", "Je vous salue", "Bonjour, prêt à travailler",
+                "Bon début de journée", "Salut la compagnie", "Je vous souhaite le bonjour",
+                "Hé, bonjour !", "Bonjour, comment puis-je commencer ?",
+                "Bonjour l'équipe"
+            ]
+        },
+        {
+            "tag": "remercier",
+            "patterns": [
+                "Merci", "Merci beaucoup", "Merci bien", "Je vous remercie",
+                "Super, merci", "Génial, merci", "Merci pour l'aide",
+                "C'est gentil, merci", "Merci pour l'information",
+                "Je vous suis reconnaissant", "Merci pour le coup de main",
+                "Un grand merci", "Merci pour tout", "Merci beaucoup pour votre aide",
+                "Merci pour la réponse rapide", "Merci, c'est exactement ce qu'il me fallait",
+                "Très utile, merci", "Merci, bonne journée", "Vous êtes le meilleur, merci"
+            ]
+        },
+        {
+            "tag": "aide",
+            "patterns": [
+                "J'ai besoin d'aide", "Aide-moi", "Comment puis-je faire ça ?",
+                "Qu'est-ce que tu peux faire ?", "Peux-tu m'aider ?", "J'ai une question",
+                "Je suis bloqué", "Donne-moi les instructions", "Quel est le mode d'emploi ?",
+                "Que sais-tu faire ?", "Je ne comprends pas", "Explique-moi",
+                "Quel est le guide d'utilisation ?", "As-tu des astuces ?",
+                "Pouvez-vous me guider ?", "J'ai une requête", "Je ne sais pas par où commencer",
+                "J'ai besoin d'assistance", "Je rencontre un problème", "Comment on fait ça ?",
+                "Montre-moi comment faire"
+            ]
+        },
+        {
+            "tag": "arreter_conversation",
+            "patterns": [
+                "Au revoir", "A plus tard", "C'est tout pour l'instant", "Adieu",
+                "Je dois y aller", "Bonne journée", "On se revoit plus tard", "Ciao",
+                "Finir la discussion", "Merci et au revoir", "À la prochaine",
+                "Je vous dis au revoir", "Je m'en vais", "On se reparle plus tard"
+            ]
+        },
+        {
+            "tag": "ajouter_stock",
+            "patterns": [
+                "Ajoute 5 téléphones dans le magasin", "Mets 10 iPhone 15 en stock dans la réserve",
+                "Réapprovisionne l'entrepôt avec 20 écouteurs", "Je reçois 15 chaises et je les mets dans le magasin principal",
+                "Il faut ajouter 7 ordinateurs à l'entrepôt", "Augmente le stock de 30 casques audio dans l'entrepôt secondaire",
+                "J'ai acheté 25 t-shirts. Mettez-les dans l'arrière-boutique", "Ajouter 12 tables à l'entrepôt",
+                "Incorpore 80 batteries dans la réserve", "Je veux ajouter 45 paires de chaussures dans le magasin de Paris",
+                "On vient de livrer 50 casquettes, stocke-les à l'entrepôt", "J'ai reçu 10 boîtes de stylos pour la réserve",
+                "Ajoute 5 téléphones au rayon mobile", "Je viens de recevoir 20 iPhone 15 à l'entrepôt principal",
+                "Mets 30 T-shirts dans le magasin de Lyon", "Il faut stocker 15 ordinateurs dans l'entrepôt secondaire",
+                "On a reçu 120 stylos, à placer dans l'arrière-boutique", "Ajoute 50 pulls à la réserve",
+                "Augmente le stock de 70 batteries dans le magasin de Paris", "Je veux ajouter 50 chargeurs au stock du magasin de Bordeaux",
+                "Ajoute 15 téléphones dans le stock de la boutique", "Incorpore 25 casques audio dans l'entrepôt",
+                "Mets 10 chaises en plus dans l'entrepôt principal", "Ajoute 50 pulls à l'arrière-boutique",
+                "Nous avons reçu 200 stylos. Mets-les dans le stock", "Ajoute 15 batteries au magasin de Lyon",
+                "Incorpore 100 paires de chaussures dans le stock de Paris", "Je veux ajouter 55 casquettes dans l'entrepôt principal",
+                "Augmente le stock de 120 chargeurs dans le magasin", "J'ai une livraison de 150 chaises pour l'entrepôt",
+                "Mets 10 boîtes de stylos en stock dans la réserve", "Ajoute 8 téléphones au magasin principal",
+                "Incorpore 10 iPhone 15 dans le stock de la boutique", "J'ai reçu 50 écouteurs. Stocke-les dans l'entrepôt",
+                "Ajoute 70 t-shirts au stock de la réserve", "On a reçu 15 tables. Mettez-les à l'entrepôt",
+                "Augmente le stock de 25 pulls dans la boutique de Paris", "Je veux ajouter 180 stylos à l'entrepôt secondaire",
+                "Ajoute 50 batteries au magasin de Bordeaux", "Incorpore 90 chargeurs dans le stock de Lyon"
+            ]
+        },
+        {
+            "tag": "supprimer_stock",
+            "patterns": [
+                "Retire 3 ordinateurs du stock principal", "Enlève 20 unités de l'entrepôt",
+                "J'ai vendu un iPhone de la réserve", "Sortez 10 tables du magasin de Paris",
+                "Diminue le stock de 15 paires de chaussures dans l'entrepôt",
+                "Il faut enlever 5 téléphones du magasin", "Retire 2 iPhone 15 du stock de la boutique de Lyon",
+                "Je supprime 10 chaises de l'entrepôt secondaire", "Vendre 50 casquettes de l'entrepôt",
+                "J'ai déstocké 25 pulls de l'arrière-boutique", "Retire 8 batteries du magasin de Paris",
+                "Enlève 12 chargeurs du stock du magasin de Bordeaux", "Je dois retirer 50 stylos de la réserve",
+                "Sortez 5 casques de l'entrepôt", "On vient de vendre 1 iPhone 15 de l'entrepôt",
+                "J'ai retiré 30 casquettes du stock du magasin de Paris", "Enlève 50 stylos de l'entrepôt secondaire",
+                "Supprime 10 iPhone 15 de la réserve", "Il faut retirer 5 pulls du magasin de Lyon",
+                "J'ai déstocké 15 batteries de l'entrepôt principal", "Diminue le stock de 20 iPhone 15 dans le magasin de Lyon",
+                "Retire 50 écouteurs du stock principal", "Enlève 15 t-shirts de l'entrepôt secondaire",
+                "J'ai vendu 5 tables du stock de Paris", "Retirer 20 pulls de l'arrière-boutique",
+                "Supprime 50 stylos de l'entrepôt", "Diminue le stock de 10 casquettes du magasin de Bordeaux",
+                "Enlève 150 chaises de l'entrepôt", "Je dois retirer 50 batteries de la réserve",
+                "Sortez 10 chargeurs du magasin principal", "On vient de vendre 50 stylos de l'entrepôt secondaire",
+                "J'ai déstocké 100 paires de chaussures du stock de Paris", "Retire 70 t-shirts de l'entrepôt principal",
+                "Enlève 50 pulls du magasin de Lyon", "Supprime 10 chaises du magasin de Paris",
+                "Diminue le stock de 50 casques audio dans l'entrepôt", "Retire 50 batteries de l'arrière-boutique",
+                "Enlève 20 iPhone 15 du stock du magasin de Bordeaux", "J'ai vendu 10 stylos de l'entrepôt",
+                "Déstocker 50 t-shirts de la réserve"
+            ]
+        },
+        {
+            "tag": "verifier_stock",
+            "patterns": [
+                "Quel est le stock de l'iPhone 15 ?", "Combien d'ordinateurs reste-t-il ?",
+                "Vérifie la quantité d'écouteurs", "Je voudrais connaître le stock de téléphones",
+                "Montre-moi l'inventaire des chaises", "Y a-t-il des iPhone 15 en stock ?",
+                "Quelle est la quantité de pulls ?", "Combien avons-nous de batteries ?",
+                "Regarde le stock de chargeurs", "Donne-moi l'état du stock des téléphones",
+                "Inventaire de l'iPhone 15", "Vérifie la disponibilité des écouteurs",
+                "Quel est le nombre de chaises en stock ?", "Combien de casquettes sont disponibles ?",
+                "Stock total pour les pulls", "Quelle est la quantité de batteries ?",
+                "Vérifie le stock de chargeurs", "Combien y a-t-il de stylos ?",
+                "Quelle est la quantité de casques audio ?", "Montre-moi l'état du stock des ordinateurs",
+                "Quel est le niveau de stock de l'iPhone 15 ?", "Combien d'unités de casques avons-nous ?",
+                "Y a-t-il des chaises disponibles ?", "Stock actuel pour les pulls",
+                "Vérifie la quantité de batteries dans l'entrepôt", "Quel est le stock de chargeurs dans la réserve ?",
+                "Combien de stylos sont dans le magasin de Paris ?", "Donne-moi le stock de casques dans l'entrepôt secondaire",
+                "Quel est l'inventaire des ordinateurs dans la boutique de Lyon ?",
+                "Y a-t-il des téléphones en stock dans l'arrière-boutique ?",
+                "Quantité de iPhone 15 en stock", "Nombre de téléphones disponibles",
+                "Inventaire complet des pulls", "Stock restant de stylos",
+                "Quantité d'iPhone 15 dans le magasin principal",
+                "Vérifie le stock de casquettes dans le magasin de Bordeaux",
+                "Stock des chaises dans la réserve", "Combien d'ordinateurs dans l'entrepôt secondaire ?",
+                "Quelle est la quantité de stylos dans le magasin de Lyon ?",
+                "Combien de casques audio sont en stock ?", "Y a-t-il des pulls disponibles ?",
+                "Stock des batteries dans l'arrière-boutique", "Quel est le nombre de chargeurs dans l'entrepôt ?",
+                "Inventaire des iPhone 15", "Combien d'écouteurs sont en stock ?"
+            ]
+        },
+        {
+            "tag": "deplacer_stock",
+            "patterns": [
+                "Déplace 5 iPhone 15 de l'entrepôt vers le magasin principal",
+                "Je veux bouger 10 ordinateurs du stock principal à la réserve",
+                "Transfère 20 casques audio de l'entrepôt secondaire vers le magasin de Lyon",
+                "Mets 50 pulls de l'arrière-boutique à l'entrepôt principal",
+                "Transporter 15 casquettes du magasin de Paris vers l'entrepôt",
+                "Déplace les stylos de la réserve à l'entrepôt",
+                "Bouge 5 batteries du magasin de Bordeaux à l'entrepôt",
+                "Transfert de 10 chargeurs de la réserve au magasin principal",
+                "Déplace 20 tables de l'entrepôt au magasin de Paris",
+                "Transfère 50 stylos de l'entrepôt secondaire à la réserve",
+                "Transfère 30 chaises de l'entrepôt principal au magasin",
+                "Déplace 50 pulls du magasin de Lyon vers l'arrière-boutique",
+                "Bouge 100 stylos de la réserve à l'entrepôt secondaire",
+                "Transfère 15 batteries de l'entrepôt principal au magasin de Paris",
+                "Déplace 25 chargeurs du magasin de Bordeaux vers l'entrepôt",
+                "Bouge 50 chaises de la réserve au magasin principal",
+                "Transfère 100 pulls de l'arrière-boutique à la boutique de Lyon",
+                "Déplace 20 tables de la réserve à l'entrepôt principal",
+                "Transfère 50 stylos de l'arrière-boutique au magasin de Bordeaux",
+                "Bouge 100 casquettes de l'entrepôt vers le magasin de Lyon",
+                "Transfère 50 iPhone 15 du magasin principal à la réserve",
+                "Déplace 20 ordinateurs de la réserve vers l'entrepôt secondaire",
+                "Bouge 75 casques audio du magasin de Lyon vers le stock principal",
+                "Transfère 30 t-shirts de l'entrepôt vers la réserve",
+                "Déplace 12 tables de la réserve au magasin de Paris",
+                "Transfère 15 stylos du magasin de Lyon à l'entrepôt principal",
+                "Bouge 20 batteries du magasin de Paris à la réserve",
+                "Déplace 10 chargeurs de l'entrepôt secondaire au magasin de Bordeaux"
+            ]
+        },
+        {
+            "tag": "prevoir_ventes",
+            "patterns": [
+                "Fais une prévision des ventes de l'iPhone 15",
+                "Prévois les ventes futures des téléphones",
+                "Je veux une prédiction de la demande pour les ordinateurs",
+                "Lancer une prévision pour les casques audio",
+                "Quelles sont les prévisions pour les pulls ?",
+                "Prédis la demande des batteries",
+                "Fais une prévision des ventes pour les chargeurs",
+                "Quel est la prévision pour les stylos ?",
+                "Lancer une prédiction des ventes pour les iPhone 15",
+                "Prévois les ventes des chaises pour le mois prochain",
+                "Fais une estimation de la demande pour les pulls",
+                "Je veux une prévision des ventes pour les casquettes",
+                "Lancer une prédiction de la demande de stylos",
+                "Quelle est la prévision de vente pour les iPhone 15 ?",
+                "Fais une prédiction pour la demande de chargeurs",
+                "Prévois les ventes pour les ordinateurs du prochain trimestre",
+                "Fais une prévision pour les pulls de la saison",
+                "Prédis la demande des t-shirts pour l'été",
+                "Quel est le futur de la demande pour les chaises ?",
+                "Quelle est la prévision des ventes pour les batteries ?",
+                "Je veux une estimation des ventes pour les casques audio",
+                "Fais une prévision des ventes pour les ordinateurs",
+                "Lancer une prédiction de la demande pour les tables",
+                "Quelles sont les prévisions de ventes pour les iPhone 15 ?",
+                "Prédis la demande de chargeurs pour le mois de mai",
+                "Fais une prévision des ventes pour les pulls",
+                "Quelle est l'estimation de la demande de chaises ?"
+            ]
+        },
+        {
+            "tag": "alerte_rupture",
+            "patterns": [
+                "Y a-t-il des alertes de rupture de stock ?",
+                "Montre-moi les produits qui sont bientôt en rupture",
+                "Je veux voir les alertes de stock faible",
+                "Quels produits sont en alerte ?",
+                "Affiche les alertes de stock",
+                "Y a-t-il un risque de rupture ?",
+                "Quelles sont les alertes de stock ?",
+                "Affiche-moi les produits avec un stock bas",
+                "Est-ce que des produits sont en danger de rupture ?",
+                "Liste les alertes de stock",
+                "Quel est l'état des alertes de rupture de stock ?",
+                "Y a-t-il des produits en stock de sécurité ?",
+                "Montre-moi les articles en stock critique",
+                "Quels produits sont en risque de pénurie ?",
+                "Alerte-moi en cas de stock faible",
+                "Y a-t-il des avertissements de stock ?"
+            ]
+        },
+        {
+            "tag": "etat_commande",
+            "patterns": [
+                "Quel est l'état de la commande 123 ?",
+                "Où est ma commande fournisseur 456 ?",
+                "Suivi de la commande 789",
+                "Est-ce que la commande pour l'iPhone 15 est arrivée ?",
+                "Affiche l'état de la commande des casques audio",
+                "Vérifie l'état de la commande pour les pulls",
+                "Donne-moi le statut de la commande 1011",
+                "Ma commande 1213 est-elle en cours ?",
+                "Est-ce que la commande pour les stylos a été livrée ?",
+                "Où en est la commande pour les ordinateurs ?",
+                "Suivre la commande de la référence 1415",
+                "Affiche l'état de ma commande en cours",
+                "Est-ce que la commande pour les batteries a été expédiée ?",
+                "Donne-moi des nouvelles de la commande 1617",
+                "Vérifie le statut de la commande pour les chargeurs"
+            ]
+        },
+        {
+            "tag": "demander_rapprovisionnement",
+            "patterns": [
+                "Est-ce qu'il faut commander de nouveaux téléphones ?",
+                "Peux-tu me proposer une commande pour l'iPhone 15 ?",
+                "Aide-moi à réapprovisionner les chaises",
+                "Je dois commander des pulls. Peux-tu m'aider ?",
+                "Quelle quantité de chargeurs dois-je commander ?",
+                "Suggère-moi une commande pour les stylos",
+                "Faut-il réapprovisionner les casques audio ?",
+                "Quel fournisseur choisir pour les ordinateurs ?",
+                "Y a-t-il des suggestions de commande pour l'iPhone 15 ?",
+                "Je dois commander des pulls"
+            ]
+        },
+        {
+            "tag": "signaler_defaut",
+            "patterns": [
+                "J'ai un iPhone 15 défectueux. Retire-le du stock",
+                "Signale un défaut sur les écouteurs",
+                "L'ordinateur est cassé. Enlève-le du stock",
+                "J'ai un pull abîmé dans l'arrière-boutique",
+                "Un stylo est défectueux",
+                "Signaler un problème avec une batterie",
+                "Un chargeur ne fonctionne pas. Retirez-le"
+            ]
+        }
+    ]
+}

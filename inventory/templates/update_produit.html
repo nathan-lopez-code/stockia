@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Modifier le produit{% endblock %}
+
+{% block content %}
+<form class="row" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h5 class="mb-2 mb-md-0">Modifier le produit : **{{ produit.nom }}**</h5>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-block">Enregistrer les modifications</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row g-0">
+        <div class="col-lg-8 pe-lg-2">
+
+            <div class="card mb-3">
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Image du produit</h6>
+                </div>
+                <div class="card-body text-center">
+                    {% if produit.image %}
+                        <img id="image-preview" src="{{ produit.image.url }}" alt="Aperçu de l'image" style="max-width: 100%; max-height: 200px;">
+                    {% else %}
+                        <img id="image-preview" src="" alt="Aperçu de l'image" style="max-width: 100%; max-height: 200px; display: none;">
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Informations du produit</h6>
+                </div>
+                <div class="card-body">
+                    {% for field in produit_form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in field.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageInput = document.getElementById('id_image');
+        const imagePreview = document.getElementById('image-preview');
+
+        if (imageInput) {
+            imageInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

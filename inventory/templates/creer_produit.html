@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}Ajouter un nouveau produit{% endblock %}
+
+{% block content %}
+<form class="row" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h5 class="mb-2 mb-md-0">Ajouter un nouveau produit</h5>
+                </div>
+                {% if messages %}
+                    <ul class="list-unstyled">
+                        {% for message in messages %}
+                            <li {% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
+                        {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="row g-0">
+        <div class="col-lg-8 pe-lg-2">
+            <div class="card mb-3">
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Prévisualisation de l'image</h6>
+                </div>
+                <div class="card-body text-center">
+                    <img id="image-preview" src="" alt="Aperçu de l'image" style="max-width: 100%; max-height: 200px; display: none;">
+                </div>
+            </div>
+            <div class="card mb-3">
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Détails du produit</h6>
+                </div>
+                <div class="card-body">
+                    {% for field in produit_form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in field.errors %}
+                            {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 ps-lg-2">
+            <div class="sticky-sidebar">
+                <div class="card mb-3">
+                    <div class="card-header bg-body-tertiary">
+                        <h6 class="mb-0">Catégorie</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="creer_nouvelle_categorie" name="creer_nouvelle_categorie">
+                            <label class="form-check-label" for="creer_nouvelle_categorie">Créer une nouvelle catégorie</label>
+                        </div>
+                        <div id="nouvelle_categorie_form" style="display:none;">
+                            {% for field in categorie_form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in field.errors %}
+                                    {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="categorie_existante_select">
+                            <label for="id_categorie_existante">Sélectionner une catégorie existante</label>
+                            <select name="categorie_existante" id="id_categorie_existante" class="form-control">
+                                <option value="">Sélectionnez une catégorie</option>
+                                {% for categorie in categories_existantes %}
+                                <option value="{{ categorie.id }}">{{ categorie.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md">
+                    <h5 class="mb-2 mb-md-0 small">Enregistrer le produit</h5>
+                </div>
+                <div class="d-flex justify-content-center align-items-center w-100 btn-group" role="group">
+                    <button class="btn btn-success me-2" type="submit" name="action" value="add_and_continue">Enregistrer & ajouter un autre produit</button>
+                    <button class="btn btn-primary" type="submit" name="action" value="add_and_stock">Enregistre & mettre en stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Logique pour la prévisualisation de l'image
+        const imageInput = document.getElementById('id_image');
+        const imagePreview = document.getElementById('image-preview');
+
+        if (imageInput) {
+            imageInput.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    imagePreview.src = '';
+                    imagePreview.style.display = 'none';
+                }
+            });
+        }
+
+        // Logique pour la catégorie
+        const nouvelleCategorieCheckbox = document.getElementById('creer_nouvelle_categorie');
+        const nouvelleCategorieForm = document.getElementById('nouvelle_categorie_form');
+        const categorieExistanteSelect = document.getElementById('categorie_existante_select');
+
+        function toggleCategorieForms() {
+            const nouvelleCategorieInputs = nouvelleCategorieForm.querySelectorAll('input, select');
+            const categorieExistanteSelectInput = categorieExistanteSelect.querySelector('select');
+
+            if (nouvelleCategorieCheckbox.checked) {
+                nouvelleCategorieForm.style.display = 'block';
+                categorieExistanteSelect.style.display = 'none';
+                nouvelleCategorieInputs.forEach(input => input.disabled = false);
+                categorieExistanteSelectInput.disabled = true;
+            } else {
+                nouvelleCategorieForm.style.display = 'none';
+                categorieExistanteSelect.style.display = 'block';
+                nouvelleCategorieInputs.forEach(input => input.disabled = true);
+                categorieExistanteSelectInput.disabled = false;
+            }
+        }
+
+        nouvelleCategorieCheckbox.addEventListener('change', toggleCategorieForms);
+        toggleCategorieForms();
+    });
+</script>
+{% endblock %}

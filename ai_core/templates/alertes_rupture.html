@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Alertes de Rupture{% endblock %}
+
+{% block content %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-sm-auto mb-2 mb-sm-0">
+                    <h6 class="mb-0">Alertes de Rupture de Stock</h6>
+                </div>
+                <div class="col-sm-auto">
+                    <div class="row gx-2 align-items-center">
+                        <div class="col-auto">
+                            <form method="get" action="" class="row gx-2">
+                                <div class="col-auto"><small>Filtre par:</small></div>
+                                <div class="col-auto">
+                                    <select class="form-select form-select-sm" name="statut_filtre" onchange="this.form.submit()">
+                                        <option value="">Tous les statuts</option>
+                                        <option value="PENDING" {% if request.GET.statut_filtre == 'PENDING' %}selected{% endif %}>En attente</option>
+                                        <option value="RESOLVED" {% if request.GET.statut_filtre == 'RESOLVED' %}selected{% endif %}>Résolue</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-body p-0 overflow-hidden">
+            {% if alertes %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-hover mb-0">
+                        <thead class="bg-body-tertiary">
+                            <tr>
+                                <th scope="col" class="text-center">Produit</th>
+                                <th scope="col" style="width: 20%;">Raison de l'alerte</th>
+                                <th scope="col" class="text-center">Détails</th>
+                                <th scope="col" class="text-center">Statut</th>
+                                <th scope="col" class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alerte in alertes %}
+                                <tr>
+                                    <td class="align-middle">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-lg me-3">
+                                                <img class="rounded-circle"
+                                                     src="{% if alerte.produit.image %}{{ alerte.produit.image.url }}{% else %}{% static 'img/avatar_product.jpg' %}{% endif %}"
+                                                     alt="{{ alerte.produit.nom }}">
+                                            </div>
+                                            <div>
+                                                <p class="mb-0 text-dark fw-bold">{{ alerte.produit.nom }}</p>
+                                                <p class="mb-0 text-muted fs--2">SKU: {{ alerte.produit.sku }}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="align-middle text-muted">
+                                        {{ alerte.raison|linebreaksbr }}
+                                        <p class="mb-0 fs--2 mt-2">Généré le: {{ alerte.date_alerte|date:"Y-m-d H:i" }}</p>
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        <div class="badge bg-warning">
+                                            <span class="fas fa-brain me-1"></span>
+                                            Score de confiance: {{ alerte.score_confiance|floatformat:2 }} %
+                                        </div>
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        <span class="badge
+                                            {% if alerte.statut == 'PENDING' %} bg-danger
+                                            {% elif alerte.statut == 'RESOLVED' %} bg-success
+                                            {% endif %}">
+                                            {{ alerte.get_statut_display }}
+                                        </span>
+                                    </td>
+                                    <td class="align-middle text-center">
+                                        {% if alerte.statut == 'PENDING' %}
+                                            <form method="post" action="{% url 'ai_core:resoudre_alerte' alerte.pk %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-success">
+                                                    <span class="fas fa-check me-1"></span> Résoudre
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <button class="btn btn-sm btn-secondary" disabled>
+                                                <span class="fas fa-check-double me-1"></span> Résolue
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-center p-3">Aucune alerte de rupture de stock en attente. Tout est sous contrôle !</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

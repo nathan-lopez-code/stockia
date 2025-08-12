@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Sortie de stock{% endblock %}
+
+{% block content %}
+<form class="row" method="POST" id="sortie-stock-form">
+    {% csrf_token %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h6 class="mb-2 mb-md-0">Enregistrer une sortie de stock</h6>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-block">Enregistrer la sortie</button>
+                </div>
+            </div>
+            {% if error %}
+            <p class="p-2 bg-danger-subtle text-center mt-3">{{ error }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-0">
+        <div class="col-lg-12 pe-lg-2">
+            <div class="card mb-3">
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Détails des articles à retirer</h6>
+                </div>
+                <div class="card-body">
+                    <div id="formset-container">
+                        {{ formset.management_form }}
+                        {% for form in formset %}
+                            <div class="form-row card mb-2 p-3">
+                                <p class="mb-0">Article à retirer</p>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            {{ form.produit.label_tag }}
+                                            {{ form.produit }}
+                                            <div class="mt-2 stock-display">
+                                                <small class="text-muted"><i class="fas fa-cubes me-1"></i> Stock Total: <span class="fw-bold total-stock">-</span></small><br/>
+                                                <small class="text-muted"><i class="fas fa-box me-1"></i> Stock à cet emplacement: <span class="fw-bold emplacement-stock">-</span></small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            {{ form.emplacement.label_tag }}
+                                            {{ form.emplacement }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="mb-3">
+                                            {{ form.quantite.label_tag }}
+                                            {{ form.quantite }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            {{ form.motif.label_tag }}
+                                            {{ form.motif }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if form.instance.pk %}{{ form.DELETE }}{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="add-more" class="btn btn-sm btn-info mt-3"><span class="fas fa-plus"></span> Ajouter un article</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Enregistrer la sortie</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    const addMoreBtn = document.getElementById('add-more');
+    const formsetContainer = document.getElementById('formset-container');
+    let totalForms = document.getElementById('id_form-TOTAL_FORMS');
+
+    // Fonction pour mettre à jour les stocks pour un formulaire donné
+    function updateStockInfo(formRow) {
+        const produitSelect = formRow.querySelector('[id$="-produit"]');
+        const emplacementSelect = formRow.querySelector('[id$="-emplacement"]');
+        const stockDisplay = formRow.querySelector('.stock-display');
+        const totalStockSpan = stockDisplay.querySelector('.total-stock');
+        const emplacementStockSpan = stockDisplay.querySelector('.emplacement-stock');
+        const quantiteInput = formRow.querySelector('[id$="-quantite"]');
+
+        const produitId = produitSelect.value;
+        const emplacementId = emplacementSelect.value;
+        const emplacementNom = emplacementSelect.options[emplacementSelect.selectedIndex].text;
+
+        // Réinitialisation des affichages
+        totalStockSpan.textContent = '-';
+        emplacementStockSpan.textContent = '-';
+        quantiteInput.max = 0;
+        quantiteInput.value = ''; // Réinitialise la quantité pour éviter des erreurs
+
+        if (!produitId) {
+            return;
+        }
+
+        // Requête AJAX pour récupérer le stock
+        fetch(`/inventory/sortie-stock/get-stock/${produitId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    totalStockSpan.textContent = data.total_stock;
+
+                    if (emplacementId) {
+                        const stockEmplacement = data.stock_par_emplacement.find(s => s.emplacement === emplacementNom);
+                        if (stockEmplacement) {
+                            emplacementStockSpan.textContent = stockEmplacement.quantite;
+                            quantiteInput.max = stockEmplacement.quantite;
+                        } else {
+                            emplacementStockSpan.textContent = '0';
+                            quantiteInput.max = 0;
+                        }
+                    }
+                } else {
+                    totalStockSpan.textContent = 'Erreur';
+                    console.error('Erreur:', data.error);
+                }
+            })
+            .catch(error => {
+                totalStockSpan.textContent = 'Erreur réseau';
+                console.error('Erreur lors de la récupération du stock:', error);
+            });
+    }
+
+    // Fonction pour lier les événements aux champs d'un formulaire donné
+    function bindFormEvents(formRow) {
+        const produitSelect = formRow.querySelector('[id$="-produit"]');
+        const emplacementSelect = formRow.querySelector('[id$="-emplacement"]');
+        const quantiteInput = formRow.querySelector('[id$="-quantite"]');
+
+        produitSelect.addEventListener('change', () => {
+            updateStockInfo(formRow);
+            // Réinitialise l'emplacement à chaque changement de produit
+            emplacementSelect.value = '';
+        });
+
+        emplacementSelect.addEventListener('change', () => {
+            updateStockInfo(formRow);
+        });
+
+        quantiteInput.addEventListener('input', (e) => {
+            const maxQuantity = parseInt(e.target.max, 10);
+            if (maxQuantity > 0 && parseInt(e.target.value, 10) > maxQuantity) {
+                e.target.setCustomValidity(`La quantité ne peut excéder le stock disponible (${maxQuantity}).`);
+            } else {
+                e.target.setCustomValidity('');
+            }
+        });
+
+        // Appelle la fonction au chargement de la page pour les formulaires existants
+        updateStockInfo(formRow);
+    }
+
+    // Lier les événements à tous les formulaires existants au chargement de la page
+    formsetContainer.querySelectorAll('.form-row').forEach(bindFormEvents);
+
+    // Gère l'ajout de nouveaux formulaires
+    addMoreBtn.addEventListener('click', function() {
+        const currentForms = document.querySelectorAll('#formset-container .form-row');
+        // On clone le dernier formulaire pour s'assurer que tous les champs sont présents
+        const emptyForm = currentForms[currentForms.length - 1].cloneNode(true);
+        const newFormIndex = parseInt(totalForms.value);
+
+        // Remplace les IDs et noms pour le nouveau formulaire
+        const regex = new RegExp(`form-${newFormIndex - 1}-`, 'g');
+        emptyForm.innerHTML = emptyForm.innerHTML.replace(regex, `form-${newFormIndex}-`);
+        formsetContainer.appendChild(emptyForm);
+        totalForms.value = newFormIndex + 1;
+
+        // Réinitialise les valeurs et les affichages du nouveau formulaire
+        emptyForm.querySelectorAll('input').forEach(input => input.value = '');
+        emptyForm.querySelectorAll('select').forEach(select => select.value = '');
+        emptyForm.querySelectorAll('.stock-display .fw-bold').forEach(span => span.textContent = '-');
+
+        // Lie les événements au nouveau formulaire
+        bindFormEvents(emptyForm);
+    });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Détails du fournisseur{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-primary-subtle text-primary-emphasis mb-3">
+            <div class="card-body">
+                <div class="row flex-between-center">
+                    <div class="col-md">
+                        <div class="d-flex align-items-center">
+                            {% if fournisseur.logo %}
+                                <img src="{{ fournisseur.logo.url }}" alt="Logo de {{ fournisseur.nom }}" class="img-fluid me-3" style="max-height: 60px; border-radius: 5px;">
+                            {% endif %}
+                            <div>
+                                <h4 class="mb-2 mb-md-0 text-primary-emphasis">Détails du fournisseur : {{ fournisseur.nom }}</h4>
+                                <p class="text-primary-emphasis mb-0">Contact : {{ fournisseur.email }} | Téléphone : {{ fournisseur.telephone }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+
+        <div class="card mb-3 border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">Commandes en cours</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if commandes_en_cours %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped fs-9 mb-0">
+                        <thead>
+                            <tr>
+                                <th class="sort pe-1 align-middle">ID Commande</th>
+                                <th class="sort pe-1 align-middle">Date de Commande</th>
+                                <th class="sort pe-1 align-middle">Statut</th>
+                                <th class="sort pe-1 align-middle">Livraison Prévue</th>
+                                <th class="sort pe-1 align-middle">Articles Commandés</th>
+                            </tr>
+                        </thead>
+                        <tbody class="list">
+                            {% for commande in commandes_en_cours %}
+                            <tr>
+                                <td class="align-middle fw-bold">#{{ commande.id }}</td>
+                                <td class="align-middle">{{ commande.date_commande|date:"d M Y" }}</td>
+                                <td class="align-middle">
+                                    {% if commande.statut == 'PENDING' %}
+                                        <span class="badge bg-warning text-dark">{{ commande.get_statut_display }}</span>
+                                    {% elif commande.statut == 'SHIPPED' %}
+                                        <span class="badge bg-info text-white">{{ commande.get_statut_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle">
+                                    {% if commande.date_livraison_prevue %}
+                                        {{ commande.date_livraison_prevue|date:"d M Y" }}
+                                    {% else %}
+                                        <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle">
+                                    <ul class="list-unstyled mb-0">
+                                        {% for ligne in commande.lignes.all %}
+                                            <li>{{ ligne.quantite_commandee }} x {{ ligne.produit.nom }} ({{ ligne.prix_unitaire_achat }}€)</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center p-3 text-muted">Aucune commande en cours pour ce fournisseur. 📦</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mb-3 border-success">
+            <div class="card-header bg-success text-white">
+                <h6 class="mb-0">Produits déjà livrés</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if produits_fournis %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped fs-9 mb-0">
+                        <thead>
+                            <tr>
+                                <th class="sort pe-1 align-middle">Produit</th>
+                                <th class="sort pe-1 align-middle text-end">Quantité Totale Livrée</th>
+                                <th class="sort pe-1 align-middle text-end">Prix Unitaire Moyen</th>
+                            </tr>
+                        </thead>
+                        <tbody class="list">
+                            {% for produit in produits_fournis %}
+                            <tr>
+                                <td class="align-middle">{{ produit.produit.nom }}</td>
+                                <td class="align-middle text-end fw-bold text-success">{{ produit.quantite_totale_livree }}</td>
+                                <td class="align-middle text-end">{{ produit.prix_unitaire_moyen|floatformat:2 }} €</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center p-3 text-muted">Ce fournisseur n'a pas encore livré de produits. 🚛</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Suggestions de réapprovisionnement IA</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if suggestions_ia %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped fs-9 mb-0">
+                        <thead>
+                            <tr>
+                                <th class="sort pe-1 align-middle">Produit</th>
+                                <th class="sort pe-1 align-middle text-end">Quantité Suggérée</th>
+                                <th class="sort pe-1 align-middle text-end">Délai de Livraison Moyen</th>
+                                <th class="sort pe-1 align-middle">Raison de la suggestion</th>
+                            </tr>
+                        </thead>
+                        <tbody class="list">
+                            {% for suggestion in suggestions_ia %}
+                            <tr>
+                                <td class="align-middle fw-bold">{{ suggestion.produit.nom }}</td>
+                                <td class="align-middle text-end text-primary fw-bold">{{ suggestion.quantite_suggeree }}</td>
+                                <td class="align-middle text-end text-primary fw-bold">{{ suggestion.delai_livraison_moyen }} jours</td>
+                                <td class="align-middle">{{ suggestion.raison }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center p-3 text-muted">Aucune suggestion de réapprovisionnement de l'IA pour ce fournisseur. 🤖</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base_pdf.html' %}
+
+{% block content %}
+    <h2>Articles en stock faible (moins de {{ seuil_stock_faible }} unités)</h2>
+    {% if faible_stock_items %}
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>SKU</th>
+                <th>Quantité en stock</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produit in faible_stock_items %}
+            <tr>
+                <td>
+                    {% if produit.image %}
+                        <img src="file:///{{ produit.image.path }}" class="product-image">
+                    {% endif %}
+                </td>
+                <td>{{ produit.nom }}</td>
+                <td>{{ produit.sku }}</td>
+                <td>{{ produit.quantite_totale }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucun article en stock faible pour le moment.</p>
+    {% endif %}
+{% endblock %}

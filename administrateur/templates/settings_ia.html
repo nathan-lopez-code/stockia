@@ -1,0 +1,105 @@
+{% extends 'dashboard_administrateur.html' %}
+
+{% load static %}
+
+{% block content %}
+
+<div class="row mb-3 g-3">
+    <div class="col-lg-12 col-xxl-9">
+      <div class="card mb-3">
+          <div class="card-header bg-primary text-white">
+              <h3 class="card-title mb-0">Paramètres de l'IA pour la gestion des stocks</h3>
+          </div>
+          <div class="card shadow p-4">
+                <h3 class="text-center mb-4">Configuration des paramètres IA</h3>
+            <hr class="hr-light my-4">
+
+            {% if is_new %}
+                <div class="alert alert-info" role="alert">
+                    Aucun paramètre n'a été trouvé. Une instance par défaut a été créée.
+                </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <h5 class="text-center">Paramètres de Prévision et d'Alerte</h5>
+
+                    <div class="form-group-sm">
+                        {{ form.jours_historique.label_tag }}
+                        {{ form.jours_historique }}
+                        {% if form.jours_historique.help_text %}
+                            <small class="form-text text-muted">{{ form.jours_historique.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.jours_historique.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group-sm">
+                        {{ form.jours_futur.label_tag }}
+                        {{ form.jours_futur }}
+                        {% if form.jours_futur.help_text %}
+                            <small class="form-text text-muted">{{ form.jours_futur.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.jours_futur.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group-sm">
+                        {{ form.stock_securite.label_tag }}
+                        {{ form.stock_securite }}
+                        {% if form.stock_securite.help_text %}
+                            <small class="form-text text-muted">{{ form.stock_securite.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.stock_securite.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <hr class="hr-light my-4"/>
+
+                    <h5 class="text-center">Paramètres d'Alerte de Rupture</h5>
+                    <div class="form-group-sm">
+                        {{ form.seuil_quantite_risque.label_tag }}
+                        {{ form.seuil_quantite_risque }}
+                        {% if form.seuil_quantite_risque.help_text %}
+                            <small class="form-text text-muted">{{ form.seuil_quantite_risque.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.seuil_quantite_risque.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="form-group-sm">
+                        {{ form.seuil_jours_restants_risque.label_tag }}
+                        {{ form.seuil_jours_restants_risque }}
+                        {% if form.seuil_jours_restants_risque.help_text %}
+                            <small class="form-text text-muted">{{ form.seuil_jours_restants_risque.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.seuil_jours_restants_risque.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                     <div class="form-group-sm">
+                        {{ form.confiance_ia_rupture.label_tag }}
+                        {{ form.confiance_ia_rupture }}
+                        {% if form.confiance_ia_rupture.help_text %}
+                            <small class="form-text text-muted">{{ form.confiance_ia_rupture.help_text|safe }}</small>
+                        {% endif %}
+                        {% for error in form.confiance_ia_rupture.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block mt-4 w-100 d-flex justify-content-center">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% endblock extra_js %}

@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Entrée en stock{% endblock %}
+
+{% block content %}
+<form class="row" method="POST" id="entree-stock-form">
+    {% csrf_token %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row flex-between-center">
+                <div class="col-md">
+                    <h6 class="mb-2 mb-md-0">Enregistrer une entrée en stock</h6>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-block">Enregistrer l'entrée</button>
+                </div>
+            </div>
+            {% if error %}
+                <p class="alert alert-danger">{{error}}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-0">
+        <div class="col-lg-12 pe-lg-2">
+            <div class="card mb-3">
+
+
+                <div class="card-header bg-body-tertiary">
+                    <h6 class="mb-0">Détails des articles à ajouter</h6>
+                    {% if messages %}
+                    <ul class="list-unstyled">
+                        {% for message in messages %}
+                            <li {% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                </div>
+                <div class="card-body">
+                    <div id="formset-container">
+                        {{ formset.management_form }}
+                        {% for form in formset %}
+                            <div class="form-row card mb-2 p-3">
+                                <p class="mb-0">Article à ajouter</p>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label" for="{{ form.produit.id_for_label }}">Produit</label>
+                                            <div class="input-group">
+                                                {{ form.produit }}
+                                                <button class="btn btn-outline-secondary add-product-btn" type="button" data-bs-toggle="modal" data-bs-target="#newProductModal">
+                                                    <span class="fas fa-plus"></span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            {{ form.emplacement.label_tag }}
+                                            {{ form.emplacement }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="mb-3">
+                                            {{ form.quantite.label_tag }}
+                                            {{ form.quantite }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="mb-3">
+                                            {{ form.motif.label_tag }}
+                                            {{ form.motif }}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% if form.instance.pk %}{{ form.DELETE }}{% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <button type="button" id="add-more" class="btn btn-sm btn-info mt-3"><span class="fas fa-plus"></span> Ajouter un article</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Enregistrer l'entrée</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="modal fade" id="newProductModal" tabindex="-1" aria-labelledby="newProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="new-product-form" method="POST" action="{% url 'inventory:create_product_ajax' %}">
+                {% csrf_token %}
+                <div class="modal-header bg-body-tertiary">
+                    <h5 class="modal-title" id="newProductModalLabel">Ajouter un nouveau produit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% for field in produit_ajax_form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in field.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Script pour le formset (ajout de lignes)
+    const addMoreBtn = document.getElementById('add-more');
+    const formsetContainer = document.getElementById('formset-container');
+    let totalForms = document.getElementById('id_form-TOTAL_FORMS');
+
+    addMoreBtn.addEventListener('click', function() {
+        const currentForms = document.querySelectorAll('#formset-container .form-row');
+        const emptyForm = currentForms[currentForms.length - 1].cloneNode(true);
+        const newFormIndex = parseInt(totalForms.value);
+
+        emptyForm.innerHTML = emptyForm.innerHTML.replace(/form-(\d+)-/g, `form-${newFormIndex}-`);
+        formsetContainer.appendChild(emptyForm);
+        totalForms.value = newFormIndex + 1;
+    });
+
+    // Script pour l'ajout AJAX de produit (modale)
+    document.getElementById('new-product-form').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const url = form.action;
+        const csrfToken = formData.get('csrfmiddlewaretoken');
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const selectElements = document.querySelectorAll('select[name$="-produit"]');
+                selectElements.forEach(select => {
+                    const newOption = new Option(data.nom, data.id);
+                    select.add(newOption);
+                });
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('newProductModal'));
+                modal.hide();
+
+                form.reset();
+                alert('Produit ' + data.nom + ' créé avec succès !');
+            } else {
+                alert('Erreur: ' + JSON.stringify(data.errors));
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Une erreur est survenue lors de la création du produit.');
+        });
+    });
+</script>
+{% endblock extra_js %}

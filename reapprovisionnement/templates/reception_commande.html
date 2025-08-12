@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Réception de commande{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row flex-between-center">
+            <div class="col-md">
+                <h6 class="mb-2 mb-md-0">Réception de la commande #{{ commande.pk }}</h6>
+            </div>
+            <div class="col-auto">
+                <p class="mb-0"><strong>Fournisseur:</strong> {{ commande.fournisseur.nom }}</p>
+                <p class="mb-0"><strong>Date de la commande:</strong> {{ commande.date_commande|date:"d M Y" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+<form method="post">
+    {% csrf_token %}
+    <div class="card">
+        <div class="card-body p-0 overflow-hidden">
+            <div class="row g-0">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Produit</th>
+                            <th scope="col">Quantité commandée</th>
+                            <th scope="col">Quantité reçue</th>
+                            <th scope="col">Emplacement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ligne in lignes %}
+                        <tr>
+                            <td>{{ ligne.produit.nom }}</td>
+                            <td>{{ ligne.quantite_commandee }}</td>
+                            <td>
+                                <input type="number" name="quantite_recue_{{ ligne.pk }}" class="form-control form-control-sm" value="{{ ligne.quantite_commandee }}" min="0" max="{{ ligne.quantite_commandee }}">
+                            </td>
+                            <td>
+                                <select name="emplacement_{{ ligne.pk }}" class="form-select form-select-sm" required>
+                                    <option value="">Sélectionnez un emplacement</option>
+                                    {% for emplacement in emplacements_existants %}
+                                        <option value="{{ emplacement.pk }}">{{ emplacement.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4">Cette commande ne contient aucun article.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card mt-3">
+        <div class="card-body">
+            <button type="submit" class="btn btn-success">Confirmer la réception</button>
+        </div>
+    </div>
+</form>
+{% endblock %}

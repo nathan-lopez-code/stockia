@@ -1,0 +1,32 @@
+{% extends 'base_pdf.html' %}
+
+{% block content %}
+    <h2>Prévisions de demande (Top 10 Ventes - {{ periode }})</h2>
+    <p>Basé sur les produits les plus vendus de la période, pour anticiper la demande future.</p>
+    {% if top_vendu %}
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>Quantité vendue</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in top_vendu %}
+            <tr>
+                <td>
+                    {% if item.produit.image %}
+                        <img src="file:///{{ item.produit.image.path }}" class="product-image">
+                    {% endif %}
+                </td>
+                <td>{{ item.produit.nom }}</td>
+                <td>{{ item.total_sorties }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucune donnée de vente pour la période sélectionnée.</p>
+    {% endif %}
+{% endblock %}

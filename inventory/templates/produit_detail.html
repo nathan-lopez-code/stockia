@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | {{ produit.nom }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-auto">
+                        {% if produit.image %}
+                            <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-thumbnail" style="max-width: 150px;">
+                        {% else %}
+                            <img src="{% static 'img/avatar_product.jpg' %}" alt="Image générique" class="img-thumbnail" style="max-width: 150px;">
+                        {% endif %}
+                    </div>
+                    <div class="col-md">
+                        <h4 class="mb-0">{{ produit.nom }}</h4>
+                        <p class="text-muted mb-0">SKU: {{ produit.sku }}</p>
+                        <p class="text-muted mb-0">Catégorie: {{ produit.categorie.nom|default:"Non catégorisé" }}</p>
+                    </div>
+                    <div class="col-md-auto d-flex flex-column ">
+                        <a href="{% url 'inventory:update_produit' produit.pk %}" class="btn btn-outline-primary m-1"><i class="fas fa-edit me-2"></i>Modifier</a>
+                        <a href="{% url 'inventory:entree_stock' %}" class="btn btn-outline-success m-1"><i class="fas fa-plus me-2"></i>Enregistrer entree</a>
+                        <a href="{% url 'inventory:sortie_stock' %}" class="btn btn-outline-danger m-1"><i class="fas fa-minus me-2"></i>Enregistrer sortie</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header bg-body-tertiary">
+                <h6 class="mb-0">Détails du produit</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Description:</strong> {{ produit.description|default:"Aucune description." }}</p>
+                <p><strong>Prix de vente:</strong> {{ produit.prix }} €</p>
+                <p><strong>Date de création:</strong> {{ produit.date_creation|date:"d M Y H:i" }}</p>
+                <p><strong>Dernière mise à jour:</strong> {{ produit.date_mise_a_jour|date:"d M Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header bg-body-tertiary">
+                <h6 class="mb-0">Stock par emplacement</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if articles_en_stock %}
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Emplacement</th>
+                                <th scope="col">Quantité</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for article in articles_en_stock %}
+                                <tr>
+                                    <td>{{ article.emplacement.nom }}</td>
+                                    <td><span class="badge bg-info-subtle text-info">{{ article.quantite }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-center p-3">Ce produit n'est actuellement en stock dans aucun emplacement.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card mb-3">
+            <div class="card-header bg-body-tertiary">
+                <h6 class="mb-0">Historique des mouvements de stock</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if historique_mouvements %}
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Type</th>
+                                <th scope="col">Quantité</th>
+                                <th scope="col">Emplacement</th>
+                                <th scope="col">Motif</th>
+                                <th scope="col">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for mouvement in historique_mouvements %}
+                                <tr>
+                                    <td>
+                                        {% if mouvement.type_mouvement == 'ENTREE' %}
+                                            <span class="badge bg-success-subtle text-success">Entrée</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger">Sortie</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ mouvement.quantite }}</td>
+                                    <td>{{ mouvement.emplacement.nom }}</td>
+                                    <td>{{ mouvement.motif|default:"N/A" }}</td>
+                                    <td>{{ mouvement.date_mouvement|date:"d M Y H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-center p-3">Aucun mouvement de stock enregistré pour ce produit.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card mb-3">
+            <div class="card-header bg-body-tertiary">
+                <h6 class="mb-0">Historique des commandes fournisseurs</h6>
+            </div>
+            <div class="card-body p-0">
+                {% if historique_commandes %}
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Commande #</th>
+                                <th scope="col">Fournisseur</th>
+                                <th scope="col">Quantité commandée</th>
+                                <th scope="col">Prix unitaire</th>
+                                <th scope="col">Date de commande</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ligne in historique_commandes %}
+                                <tr>
+                                    <td><a href="#">#{{ ligne.commande.pk }}</a></td>
+                                    <td>{{ ligne.commande.fournisseur.nom }}</td>
+                                    <td>{{ ligne.quantite_commandee }}</td>
+                                    <td>{{ ligne.prix_unitaire_achat }} €</td>
+                                    <td>{{ ligne.commande.date_commande|date:"d M Y H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-center p-3">Aucune commande fournisseur n'a inclus ce produit.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

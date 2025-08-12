@@ -1,0 +1,33 @@
+{% extends 'base_pdf.html' %}
+
+{% block content %}
+    <h2>Performance des ventes ({{ periode }})</h2>
+    {% if mouvements %}
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>Quantité vendue</th>
+                <th>Revenu total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mouvement in mouvements %}
+            <tr>
+                <td>
+                    {% if mouvement.produit_obj.image %}
+                        <img src="file:///{{ mouvement.produit_obj.image.path }}" class="product-image">
+                    {% endif %}
+                </td>
+                <td>{{ mouvement.produit_obj.nom }}</td>
+                <td>{{ mouvement.total_quantite }}</td>
+                <td>{{ mouvement.total_revenu|floatformat:2 }} €</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucune vente enregistrée pour la période sélectionnée.</p>
+    {% endif %}
+{% endblock %}

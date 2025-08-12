@@ -1,0 +1,46 @@
+{% extends 'dashboard_administrateur.html' %}
+{% load static %}
+
+{% block titre %}{{ titre_page }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card mb-3">
+            <div class="card-header bg-body-tertiary">
+                <h5 class="mb-0">{{ titre_page }}</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if previsions %}
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Produit</th>
+                                <th scope="col">Quantité Estimée</th>
+                                <th scope="col">Période</th>
+                                <th scope="col">Date de Prédiction</th>
+                                <th scope="col">Raisonnement de l'IA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for prevision in previsions %}
+                            <tr>
+                                <td>{{ prevision.produit.nom }}</td>
+                                <td>{{ prevision.quantite_estimee }}</td>
+                                <td>{{ prevision.periode_prediction }}</td>
+                                <td>{{ prevision.date_prediction|date:"d M Y H:i" }}</td>
+                                <td>{{ prevision.raisonnement_ia|default:"N/A" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center p-3">Aucune prévision n'a encore été générée par l'IA.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

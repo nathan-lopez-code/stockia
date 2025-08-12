@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %} Stockia | Liste des produits{% endblock %}
+
+{% block content %}
+    <div class="card mb-3">
+            <div class="card-body">
+              <div class="row flex-between-center">
+                <div class="col-sm-auto mb-2 mb-sm-0">
+                  <h6 class="mb-0">Liste des articles en stock </h6>
+                </div>
+                <div class="col-sm-auto">
+                  <div class="row gx-2 align-items-center">
+                    <div class="col-auto">
+                      <form class="row gx-2">
+                        <div class="col-auto"><small>Filtre par: </small></div>
+                        <div class="col-auto"><select class="form-select form-select-sm" aria-label="Bulk actions">
+                            <option selected="">Quantité en stock</option>
+                            <option value="new">Prix</option>
+                            <option value="price">date d'entree</option>
+                          </select></div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body p-0 overflow-hidden">
+              <div class="row g-0">
+                {% if list_article %}
+                    {% for art_stock in list_article %}
+                        <div class="col-12 p-x1">
+                          <div class="row">
+                            <div class="col-sm-5 col-md-4">
+                              <div class="position-relative h-sm-100"><a class="d-block h-100" href="{% url 'inventory:produit_detail' art_stock.pk %}">{% if art_stock.produit.image %}<img class="img-fluid object-fit-cover w-sm-100 h-sm-100 rounded-1 absolute-sm-centered" src="{{ art_stock.produit.image.url }}" alt="" />{% else %}<img class="img-fluid object-fit-cover w-sm-100 h-sm-100 rounded-1 absolute-sm-centered" src="{% static 'img/avatar_product.jpg' %}" alt="" />{% endif %}</a>
+                              </div>
+                            </div>
+                            <div class="col-sm-7 col-md-8">
+                              <div class="row">
+                                <div class="col-lg-8">
+                                  <h5 class="mt-3 mt-sm-0"><a class="text-1100 fs-9 fs-lg-8" href="{% url 'inventory:produit_detail' art_stock.pk %}">{{ art_stock.produit.nom }}</a></h5>
+                                  <p class="fs-10 mb-2 mb-md-3">{{ art_stock.produit.categorie }}</p>
+                                  <ul class="list-unstyled d-none d-lg-block">
+                                    {% if art_stock.produit.description %}
+                                    <li><span>{{ art_stock.produit.description }}</span></li>
+                                    {% else %}
+                                    <li><span>Aucune description</span></li>
+                                    {% endif %}
+                                  </ul>
+                                </div>
+                                <div class="col-lg-4 d-flex justify-content-between flex-column">
+                                  <div>
+                                    <h4 class="fs-8 fs-md-7 text-warning mb-0"><span id="quantite-{{ art_stock.pk }}">{{ art_stock.quantite }}</span> en stock</h4>
+                                    <h5 class="fs-10 text-500 mb-0 mt-1">{{ art_stock.produit.prix }}$</h5>
+                                    <div class="d-none d-lg-block">
+                                      <p class="fs-10 mb-1">Emplacement : <strong>{{ art_stock.emplacement }}</strong></p>
+                                    </div>
+                                  </div>
+                                  <div class="mt-2">
+                                    <p class="fs-10 mb-1">Plus d'infor</p>
+                                    <div class="d-flex align-items-center">
+                                      <a href="{% url 'inventory:produit_detail' art_stock.produit.pk %}" class="btn btn-sm btn-outline-secondary border-300">
+                                        <span class="fas fa-check"></span> voir en detail
+                                      </a>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <hr>
+                    {% endfor %}
+                {% else %}
+                 <p class="text-center">Aucun article en stock pour le moment</p>
+                  {% endif %}
+              </div>
+            </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateStock(articleId, increment) {
+  const quantiteElement = document.getElementById(`quantite-${articleId}`);
+  const quantiteInput = document.getElementById(`input-quantite-${articleId}`);
+  let currentQuantite = parseInt(quantiteElement.textContent);
+  let newQuantite = currentQuantite + increment;
+
+  if (newQuantite < 0) {
+      alert("La quantité ne peut pas être négative.");
+      return;
+  }
+
+  // Mettre à jour l'input et l'affichage pour un retour visuel instantané
+  quantiteElement.textContent = newQuantite;
+  quantiteInput.value = newQuantite;
+
+  // Appeler la fonction qui envoie la requête à Django
+  sendStockUpdate(articleId, newQuantite);
+}
+
+// Nouvelle fonction pour mettre à jour le stock via l'input
+function updateStockWithInput(articleId) {
+    const quantiteInput = document.getElementById(`input-quantite-${articleId}`);
+    const newQuantite = parseInt(quantiteInput.value);
+
+    if (isNaN(newQuantite) || newQuantite < 0) {
+        alert("Veuillez entrer un nombre valide et positif.");
+        quantiteInput.value = document.getElementById(`quantite-${articleId}`).textContent; // Rétablir la valeur
+        return;
+    }
+
+    // Appeler la fonction qui envoie la requête à Django
+    sendStockUpdate(articleId, newQuantite);
+}
+
+// Fonction centrale qui envoie la requête à l'API Django
+function sendStockUpdate(articleId, newQuantite) {
+  const url = `{% url 'inventory:update_stock_full' %}`;
+  const csrfToken = '{{ csrf_token }}';
+
+  fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken,
+      },
+      body: JSON.stringify({
+        'article_id': articleId,
+        'new_quantite': newQuantite
+      })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const quantiteElement = document.getElementById(`quantite-${articleId}`);
+        const quantiteInput = document.getElementById(`input-quantite-${articleId}`);
+
+        quantiteElement.textContent = data.new_quantite;
+        quantiteInput.value = data.new_quantite;
+      } else {
+        alert(data.error);
+        // En cas d'erreur, restaurer la valeur précédente
+        const quantiteElement = document.getElementById(`quantite-${articleId}`);
+        const quantiteInput = document.getElementById(`input-quantite-${articleId}`);
+        quantiteInput.value = quantiteElement.textContent;
+      }
+    })
+    .catch(error => {
+      console.error('Erreur:', error);
+      alert('Une erreur est survenue lors de la mise à jour du stock.');
+      // En cas d'erreur, restaurer la valeur précédente
+      const quantiteElement = document.getElementById(`quantite-${articleId}`);
+      const quantiteInput = document.getElementById(`input-quantite-${articleId}`);
+      quantiteInput.value = quantiteElement.textContent;
+    });
+}
+</script>
+{% endblock extra_js %}

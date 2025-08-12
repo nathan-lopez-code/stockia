@@ -1,0 +1,33 @@
+{% extends 'base_pdf.html' %}
+
+{% block content %}
+    <h2>Produits sans mouvement de sortie ({{ periode }})</h2>
+    {% if produits_obsoletes %}
+    <table>
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>SKU</th>
+                <th>Stock actuel</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produit in produits_obsoletes %}
+            <tr>
+                <td>
+                    {% if produit.image %}
+                        <img src="file:///{{ produit.image.path }}" class="product-image">
+                    {% endif %}
+                </td>
+                <td>{{ produit.nom }}</td>
+                <td>{{ produit.sku }}</td>
+                <td>{{ produit.quantite_totale }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucun produit dormant n'a été trouvé pour la période sélectionnée.</p>
+    {% endif %}
+{% endblock %}
